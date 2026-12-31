@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Pensiones Lab · Consola</title>
+  <meta name="description" content="Consola de trabajo del simulador de pensiones de España: todos los ajustes del motor y el resultado a la vista.">
+  <link rel="stylesheet" href="src/consola.css">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta property="og:image" content="https://demarquia.org/pensioneslab/og-image.png">
+  <meta property="og:image:alt" content="Tarjeta de Pensiones Lab. Pensiones Lab · Demarquía Planetaria · Cabeza Propia. Desarrollo: Pep Logar AI Solutions · info@aisolutions.peplogar.com. Código AGPL-3.0; textos, gráficos y resultados CC BY 4.0. No es asesoramiento financiero. Aviso legal y privacidad.">
+  <link rel="stylesheet" href="src/ecosistema.css">
+</head>
+<body>
+  <div class="cx-bar" role="toolbar" aria-label="Escenario">
+    <span class="cx-name">Pensiones Lab</span>
+    <nav class="ecosistema" aria-label="Navegación del proyecto"><a href="../">Portal</a><a href="../simuladores.html">Herramientas</a><a href="../demarquialab/" title="Explorar otro sistema de producción y reparto">Demarquía Lab</a></nav>
+    <span class="site-beta" data-site-version title="Versión de pruebas: puede tener fallos y cambiar.">Beta</span>
+    <a class="site-feedback" data-site-feedback href="mailto:info@aisolutions.peplogar.com?subject=Pensiones%20Lab%20(beta)%3A%20fallo%20o%20mejora" title="Abre tu correo con la versión, la página y el enlace del escenario ya escritos; puedes cambiarlo antes de enviarlo.">✉ Fallos y mejoras</a>
+    <a class="site-help" href="ayuda.html" target="_blank" title="Las partes de la consola y cómo empezar, en otra pestaña">? Ayuda</a>
+    <label>Sistema <select data-cx-system></select></label>
+    <label>Año <input type="number" data-cx-year min="2026" max="2070" step="1"></label>
+    <button type="button" data-cx-undo title="Deshacer (Ctrl+Z)">Deshacer</button>
+    <button type="button" data-cx-redo title="Rehacer (Ctrl+Y)">Rehacer</button>
+    <button type="button" data-cx-reset title="Vuelve a la configuración de partida (España 2026, reglas de hoy)">Reglas de hoy</button>
+    <span class="cx-sep"></span>
+    <label>Guardados <select data-cx-saved></select></label>
+    <button type="button" data-cx-open>Abrir</button>
+    <button type="button" data-cx-delete>Borrar</button>
+    <input type="text" data-cx-name maxlength="60" placeholder="Nombre" aria-label="Nombre para guardar">
+    <button type="button" data-cx-save title="Sin nombre se genera uno libre. Si escribes un nombre existente, se sustituye ese escenario.">Guardar</button>
+    <span class="cx-sep"></span>
+    <span class="cx-io" data-cx-io>
+      <select aria-label="Periodo de los CSV de series" data-cx-period title="Antes de 2026 solo hay datos en la retrospectiva y su control">
+        <option value="projection">CSV 2026–2070</option><option value="history">CSV 1985–2025</option><option value="all">CSV 1985–2070</option>
+      </select>
+      <button type="button" data-export="series" title="Series anuales de este escenario, en formato largo">CSV</button>
+      <button type="button" data-export="seriesAll" title="Series anuales de este escenario y de cada sistema con estos ajustes">CSV sistemas</button>
+      <button type="button" data-export="dictionary" title="Variables y unidades de los CSV">Diccionario</button>
+      <button type="button" data-export="excel" title="Libro con parámetros, medidas y series; se puede editar e importar">Excel</button>
+      <button type="button" data-export="json" title="El escenario completo; «Importar» lo vuelve a abrir">JSON</button>
+      <button type="button" data-export="comparison" title="Guarda el escenario, año, límites, planes y alternativas de esta pestaña">JSON comparación</button>
+      <button type="button" data-export="library" title="Descarga juntos los escenarios de Guardados que se pueden leer en esta versión">Biblioteca JSON</button>
+      <button type="button" data-export="import" title="Abre un escenario JSON, Excel o CSV, o revisa una biblioteca JSON antes de añadir sus escenarios">Importar</button>
+      <button type="button" data-export="link" title="Copia un enlace con los ajustes, sin tus límites ni el año">Enlace</button>
+    </span>
+    <input type="file" data-cx-file accept=".json,.xlsx,.csv,.tsv,application/json" hidden>
+    <button type="button" class="cx-keys" data-tip="Alt+← y Alt+→: año anterior y siguiente. Alt+↑ y Alt+↓: pestaña anterior y siguiente. Alt+V: año a año o todos los sistemas. /: buscar un ajuste. Ctrl+Z y Ctrl+Y: deshacer y rehacer. Esc: cerrar esta ayuda." aria-label="Atajos de teclado">Atajos</button>
+    <button type="button" data-automation-lab aria-haspopup="dialog" title="Ensayar empleo, precios, impuestos y deuda sobre una copia de tu escenario">Automatización y deuda</button>
+    <a href="sensibilidad.html" target="_blank" title="Qué supuesto decide el resultado de tu escenario, en otra pestaña">Sensibilidad</a>
+    <a href="riesgo.html" target="_blank" title="Bandas de incertidumbre de la deuda y del fondo con la rentabilidad de los fondos al azar, en otra pestaña">Riesgo</a>
+    <a href="graficos.html" target="_blank" title="Gráficos de tu escenario y de cada sistema, exportables en SVG, en otra pestaña">Gráficos</a>
+    <a href="informe.html" target="_blank" title="Informe de este escenario, para imprimir o guardar en PDF, en otra pestaña">Informe</a>
+    <a href="metodologia.html" target="_blank" title="Supuestos, valores de partida y fuentes, en otra pestaña">Metodología</a>
+    <span class="cx-status" data-cx-status role="status" aria-live="polite"></span>
+  </div>
+  <p class="cx-notice" data-cx-other-lab hidden><span></span> <a href="../demarquialab/">Abrir en Demarquía Lab</a> y consultar Guardados.</p>
+  <p class="cx-notice" data-cx-storage hidden><strong>Sin guardar.</strong> <span role="alert"></span> <button type="button" data-cx-recover>Descargar el escenario actual en JSON</button></p>
+  <p class="cx-notice" data-cx-original hidden></p>
+  <p class="cx-notice cx-narrow">La consola está pensada para un ordenador: en una pantalla estrecha no se lee. Aquí sí se leen la <a href="ayuda.html">ayuda</a> y la <a href="index.html">portada</a>.</p>
+  <p class="cx-notice cx-howto" data-cx-howto hidden><b>Cómo se usa.</b> <span><b>1</b> Cambia un ajuste a la izquierda; su «?» dice qué hace.</span> <span><b>2</b> Mira a la derecha si aguanta o no aguanta, y por qué.</span> <span><b>3</b> «Reglas de hoy» lo deja todo como al principio.</span> Lo demás, en <a href="ayuda.html" target="_blank">? Ayuda</a>. <button type="button" data-cx-howto-close>Entendido</button></p>
+  <main class="cx-main">
+    <section class="cx-panel" data-cx-panel aria-label="Ajustes">
+      <input type="search" class="cx-search" data-cx-search placeholder="Buscar un ajuste (/)" aria-label="Buscar un ajuste">
+      <div class="cx-tabs" role="tablist" aria-label="Capítulos" data-cx-tabs></div>
+      <div class="cx-scroll" data-cx-body></div>
+    </section>
+    <section class="cx-road" aria-label="Resultado">
+      <p class="cx-verdict" data-cx-verdict aria-live="polite">Calculando…</p>
+      <p class="cx-changes" data-cx-changes hidden></p>
+      <p class="cx-verdict cx-facts" data-cx-facts></p>
+      <details class="cx-story" data-cx-debt hidden><summary>¿Por qué cambia la deuda?</summary><div></div></details>
+      <details class="cx-story" data-cx-annuity hidden><summary>Del capital a la renta vitalicia</summary><div></div></details>
+      <details class="cx-story" data-cx-story hidden open></details>
+      <div class="cx-charts" data-cx-charts></div>
+      <p class="cx-legend" data-cx-legend></p>
+      <p class="cx-notice" data-cx-notice hidden></p>
+      <details class="cx-notes" data-cx-notes hidden><summary>Notas del experimento desde 1985</summary><ul></ul></details>
+      <div class="cx-views" role="tablist" aria-label="Vista">
+        <button type="button" role="tab" data-view="years" aria-selected="true">Año a año</button>
+        <button type="button" role="tab" data-view="systems" aria-selected="false">Todos los sistemas</button>
+        <span class="cx-table-legend" data-cx-table-legend tabindex="0"></span>
+        <details class="cx-cols" data-cx-cols><summary title="Elige qué columnas se ven en la tabla. Se recuerda en este navegador.">Columnas</summary><div class="cx-cols-list" data-cx-cols-list></div></details>
+      </div>
+      <div class="cx-scroll cx-years cx-systems" data-cx-systems hidden></div>
+      <div class="cx-scroll cx-years" data-cx-years>
+        <table class="cx-table cx-yeartable">
+          <thead data-cx-thead><tr><th scope="col">Año</th><th scope="col">Gasto en pensiones % PIB</th><th scope="col">Cotizaciones % PIB</th><th scope="col">Brecha antes de transferencias % PIB</th><th scope="col">Brecha tras transferencias % PIB</th><th scope="col">Deuda % PIB</th><th scope="col">Déficit % PIB</th><th scope="col">Tasa de sustitución %</th><th scope="col">Cotizantes por pensionista</th><th scope="col">Pensión €/mes</th><th scope="col">Intereses por 100 € que entran</th></tr></thead>
+          <tbody data-cx-table></tbody>
+        </table>
+      </div>
+    </section>
+    <div class="cx-tooltip" data-cx-tooltip role="tooltip" hidden></div>
+  </main>
+  <p class="cx-foot">Simulación con supuestos y calibración agregada: no es una previsión oficial ni un derecho legal.</p>
+  <footer class="ecosistema-pie">
+    <nav class="ecosistema" aria-label="Enlaces del pie"><a href="../">Portal</a><a href="../simuladores.html">Herramientas</a><a href="../demarquialab/" title="Explorar otro sistema de producción y reparto">Demarquía Lab</a></nav>
+    <p class="cx-foot site-credits" data-site-credits>Pensiones Lab · Demarquía Planetaria · Cabeza Propia. Desarrollo: <a href="https://aisolutions.peplogar.com/">Pep Logar AI Solutions</a> · <a href="mailto:info@aisolutions.peplogar.com">info@aisolutions.peplogar.com</a>. Código <a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0</a>; textos, gráficos y resultados <a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>. No es asesoramiento financiero. <a href="metodologia.html#aviso">Aviso legal y privacidad</a>.</p>
+  </footer>
+  <script type="module" src="src/pages/consola.js"></script>
+  <script>if (location.protocol === 'file:') document.querySelector('[data-cx-verdict]').textContent = 'Esta página necesita el servidor del proyecto: npm run dev y abre http://127.0.0.1:5180/';</script>
+</body>
+</html>

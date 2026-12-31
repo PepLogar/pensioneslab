@@ -1,0 +1,665 @@
+{
+  "retrievedAt": "2026-10-23T15:41:48.960Z",
+  "asOfClientDate": "2026-10-23",
+  "sources": {
+    "yields": {
+      "url": "https://data-api.ecb.europa.eu/service/data/IRS/M.DE+FR+ES+IT+PT+GR+BE+AT+NL+FI.L.L40.CI.0000.EUR.N.Z?startPeriod=2026-09&endPeriod=2026-09&format=csvdata",
+      "file": "ecb-irs-2026-09.csv",
+      "period": "2026-09",
+      "definition": "Monthly average harmonised long-term (approximately ten years) sovereign secondary-market yield, percent per annum",
+      "sha256": "5fb0b573839eb125d9bcc01e3335e16880011c01cfb5fb72907567ef518f6c7f"
+    },
+    "debt": {
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/gov_10q_ggdebt?lang=EN&freq=Q&unit=PC_GDP&sector=S13&na_item=GD&time=2026-Q2",
+      "file": "eurostat-gov-10q-ggdebt-2026-q2.json",
+      "release": "2026-10-21",
+      "period": "2026-Q2",
+      "definition": "Consolidated general government gross Maastricht debt, percentage of trailing-four-quarter GDP, provisional",
+      "sha256": "9967c32491bc7da6b43db8438af08ca775fe54f36701aae7a121b31b8a3a5505"
+    }
+  },
+  "rows": [
+    {
+      "country": "AT",
+      "debtGDP": 83.6,
+      "yieldPercent": 3.6867,
+      "spreadBasisPoints": 21.370000000000022
+    },
+    {
+      "country": "BE",
+      "debtGDP": 110.2,
+      "yieldPercent": 4.12,
+      "spreadBasisPoints": 64.70000000000002
+    },
+    {
+      "country": "DE",
+      "debtGDP": 63.4,
+      "yieldPercent": 3.473,
+      "spreadBasisPoints": 0
+    },
+    {
+      "country": "ES",
+      "debtGDP": 101.4,
+      "yieldPercent": 3.927,
+      "spreadBasisPoints": 45.40000000000002
+    },
+    {
+      "country": "FI",
+      "debtGDP": 90.2,
+      "yieldPercent": 3.8,
+      "spreadBasisPoints": 32.699999999999996
+    },
+    {
+      "country": "FR",
+      "debtGDP": 119.1,
+      "yieldPercent": 4.44,
+      "spreadBasisPoints": 96.70000000000005
+    },
+    {
+      "country": "GR",
+      "debtGDP": 140.8,
+      "yieldPercent": 4.22,
+      "spreadBasisPoints": 74.69999999999999
+    },
+    {
+      "country": "IT",
+      "debtGDP": 139.9,
+      "yieldPercent": 4.362,
+      "spreadBasisPoints": 88.90000000000002
+    },
+    {
+      "country": "NL",
+      "debtGDP": 43.7,
+      "yieldPercent": 3.564,
+      "spreadBasisPoints": 9.10000000000002
+    },
+    {
+      "country": "PT",
+      "debtGDP": 92.5,
+      "yieldPercent": 3.846,
+      "spreadBasisPoints": 37.300000000000026
+    }
+  ],
+  "olsExcludingBenchmark": {
+    "n": 9,
+    "slopeBasisPointsPerDebtGDPPoint": 0.9057714052976071,
+    "interceptBasisPoints": -40.41197476013501,
+    "rSquared": 0.8007438947549523,
+    "slopeStandardError": 0.1707766879769827,
+    "rootMeanSquareResidual": 12.839536225388725,
+    "fitted": [
+      {
+        "country": "AT",
+        "predicted": 35.31051472274494,
+        "residual": -13.940514722744922
+      },
+      {
+        "country": "BE",
+        "predicted": 59.4040341036613,
+        "residual": 5.295965896338714
+      },
+      {
+        "country": "ES",
+        "predicted": 51.433245737042355,
+        "residual": -6.033245737042336
+      },
+      {
+        "country": "FI",
+        "predicted": 41.288605997709155,
+        "residual": -8.588605997709152
+      },
+      {
+        "country": "FR",
+        "predicted": 67.46539961081,
+        "residual": 29.234600389190064
+      },
+      {
+        "country": "GR",
+        "predicted": 87.12063910576809,
+        "residual": -12.420639105768103
+      },
+      {
+        "country": "IT",
+        "predicted": 86.30544484100024,
+        "residual": 2.594555158999782
+      },
+      {
+        "country": "NL",
+        "predicted": -0.829764348629574,
+        "residual": 9.929764348629597
+      },
+      {
+        "country": "PT",
+        "predicted": 43.37188022989365,
+        "residual": -6.0718802298936225
+      }
+    ]
+  },
+  "olsIncludingBenchmark": {
+    "n": 10,
+    "slopeBasisPointsPerDebtGDPPoint": 0.974892273825991,
+    "interceptBasisPoints": -48.92039112638358,
+    "rSquared": 0.8281518714730711,
+    "slopeStandardError": 0.1570106258452854,
+    "rootMeanSquareResidual": 13.049731854690028,
+    "fitted": [
+      {
+        "country": "AT",
+        "predicted": 32.58060296546927,
+        "residual": -11.21060296546925
+      },
+      {
+        "country": "BE",
+        "predicted": 58.51273744924063,
+        "residual": 6.187262550759385
+      },
+      {
+        "country": "DE",
+        "predicted": 12.887779034184248,
+        "residual": -12.887779034184248
+      },
+      {
+        "country": "ES",
+        "predicted": 49.93368543957192,
+        "residual": -4.533685439571897
+      },
+      {
+        "country": "FI",
+        "predicted": 39.014891972720804,
+        "residual": -6.314891972720815
+      },
+      {
+        "country": "FR",
+        "predicted": 67.18927868629194,
+        "residual": 29.510721313708103
+      },
+      {
+        "country": "GR",
+        "predicted": 88.34444102831597,
+        "residual": -13.644441028315981
+      },
+      {
+        "country": "IT",
+        "predicted": 87.46703798187258,
+        "residual": 1.4329620181274265
+      },
+      {
+        "country": "NL",
+        "predicted": -6.317598760187771,
+        "residual": 15.417598760187794
+      },
+      {
+        "country": "PT",
+        "predicted": 41.25714420252059,
+        "residual": -3.957144202520567
+      }
+    ]
+  },
+  "leaveOneCountryOutNonBenchmark": [
+    {
+      "excluded": "AT",
+      "n": 8,
+      "slopeBasisPointsPerDebtGDPPoint": 0.8629100393183651,
+      "interceptBasisPoints": -34.18075386761578,
+      "rSquared": 0.8033412821861722,
+      "slopeStandardError": 0.1742996261543095,
+      "rootMeanSquareResidual": 12.51214725531681,
+      "fitted": [
+        {
+          "country": "BE",
+          "predicted": 60.91193246526805,
+          "residual": 3.7880675347319652
+        },
+        {
+          "country": "ES",
+          "predicted": 53.31832411926645,
+          "residual": -7.91832411926643
+        },
+        {
+          "country": "FI",
+          "predicted": 43.653731678900755,
+          "residual": -10.953731678900766
+        },
+        {
+          "country": "FR",
+          "predicted": 68.5918318152015,
+          "residual": 28.108168184798544
+        },
+        {
+          "country": "GR",
+          "predicted": 87.31697966841003,
+          "residual": -12.616979668410039
+        },
+        {
+          "country": "IT",
+          "predicted": 86.5403606330235,
+          "residual": 2.3596393669765234
+        },
+        {
+          "country": "NL",
+          "predicted": 3.528414850596782,
+          "residual": 5.571585149403241
+        },
+        {
+          "country": "PT",
+          "predicted": 45.638424769332985,
+          "residual": -8.33842476933296
+        }
+      ]
+    },
+    {
+      "excluded": "BE",
+      "n": 8,
+      "slopeBasisPointsPerDebtGDPPoint": 0.8992973711847171,
+      "interceptBasisPoints": -40.41750343813029,
+      "rSquared": 0.8003991559380146,
+      "slopeStandardError": 0.18333930236102325,
+      "rootMeanSquareResidual": 13.47139716957495,
+      "fitted": [
+        {
+          "country": "AT",
+          "predicted": 34.763756792912055,
+          "residual": -13.39375679291203
+        },
+        {
+          "country": "ES",
+          "predicted": 50.77125000000003,
+          "residual": -5.371250000000018
+        },
+        {
+          "country": "FI",
+          "predicted": 40.699119442731195,
+          "residual": -7.9991194427312
+        },
+        {
+          "country": "FR",
+          "predicted": 66.68881346996952,
+          "residual": 30.011186530030542
+        },
+        {
+          "country": "GR",
+          "predicted": 86.20356642467789,
+          "residual": -11.503566424677885
+        },
+        {
+          "country": "IT",
+          "predicted": 85.39419879061163,
+          "residual": 3.5058012093883804
+        },
+        {
+          "country": "NL",
+          "predicted": -1.1182083173581532,
+          "residual": 10.218208317358169
+        },
+        {
+          "country": "PT",
+          "predicted": 42.76750339645604,
+          "residual": -5.467503396456024
+        }
+      ]
+    },
+    {
+      "excluded": "ES",
+      "n": 8,
+      "slopeBasisPointsPerDebtGDPPoint": 0.9048580873164851,
+      "interceptBasisPoints": -39.564203949939724,
+      "rSquared": 0.8048326602237038,
+      "slopeStandardError": 0.181909601507561,
+      "rootMeanSquareResidual": 13.429105946411902,
+      "fitted": [
+        {
+          "country": "AT",
+          "predicted": 36.081932149718426,
+          "residual": -14.711932149718407
+        },
+        {
+          "country": "BE",
+          "predicted": 60.15115727233693,
+          "residual": 4.548842727663086
+        },
+        {
+          "country": "FI",
+          "predicted": 42.05399552600723,
+          "residual": -9.353995526007239
+        },
+        {
+          "country": "FR",
+          "predicted": 68.20439424945364,
+          "residual": 28.495605750546403
+        },
+        {
+          "country": "GR",
+          "predicted": 87.83981474422139,
+          "residual": -13.139814744221397
+        },
+        {
+          "country": "IT",
+          "predicted": 87.02544246563654,
+          "residual": 1.8745575343634897
+        },
+        {
+          "country": "NL",
+          "predicted": -0.021905534209324173,
+          "residual": 9.121905534209347
+        },
+        {
+          "country": "PT",
+          "predicted": 44.13516912683515,
+          "residual": -6.835169126835126
+        }
+      ]
+    },
+    {
+      "excluded": "FI",
+      "n": 8,
+      "slopeBasisPointsPerDebtGDPPoint": 0.8892006117723934,
+      "interceptBasisPoints": -37.61669356315167,
+      "rSquared": 0.8005519528357894,
+      "slopeStandardError": 0.18119418720868194,
+      "rootMeanSquareResidual": 13.222843671146089,
+      "fitted": [
+        {
+          "country": "AT",
+          "predicted": 36.72047758102042,
+          "residual": -15.3504775810204
+        },
+        {
+          "country": "BE",
+          "predicted": 60.37321385416608,
+          "residual": 4.326786145833935
+        },
+        {
+          "country": "ES",
+          "predicted": 52.54824847056902,
+          "residual": -7.148248470569001
+        },
+        {
+          "country": "FR",
+          "predicted": 68.28709929894038,
+          "residual": 28.41290070105967
+        },
+        {
+          "country": "GR",
+          "predicted": 87.58275257440133,
+          "residual": -12.882752574401337
+        },
+        {
+          "country": "IT",
+          "predicted": 86.78247202380616,
+          "residual": 2.1175279761938555
+        },
+        {
+          "country": "NL",
+          "predicted": 1.2413731713019232,
+          "residual": 7.8586268286981
+        },
+        {
+          "country": "PT",
+          "predicted": 44.63436302579471,
+          "residual": -7.334363025794687
+        }
+      ]
+    },
+    {
+      "excluded": "FR",
+      "n": 8,
+      "slopeBasisPointsPerDebtGDPPoint": 0.8266715123465055,
+      "interceptBasisPoints": -36.13356929445017,
+      "rSquared": 0.908476939346298,
+      "slopeStandardError": 0.10711879049382501,
+      "rootMeanSquareResidual": 7.735353786018482,
+      "fitted": [
+        {
+          "country": "AT",
+          "predicted": 32.97616913771769,
+          "residual": -11.606169137717671
+        },
+        {
+          "country": "BE",
+          "predicted": 54.965631366134744,
+          "residual": 9.734368633865273
+        },
+        {
+          "country": "ES",
+          "predicted": 47.690922057485494,
+          "residual": -2.2909220574854743
+        },
+        {
+          "country": "FI",
+          "predicted": 38.432201119204635,
+          "residual": -5.732201119204632
+        },
+        {
+          "country": "GR",
+          "predicted": 80.26177964393781,
+          "residual": -5.561779643937825
+        },
+        {
+          "country": "IT",
+          "predicted": 79.51777528282595,
+          "residual": 9.382224717174068
+        },
+        {
+          "country": "NL",
+          "predicted": -0.008024204907876253,
+          "residual": 9.108024204907899
+        },
+        {
+          "country": "PT",
+          "predicted": 40.333545597601585,
+          "residual": -3.0335455976015595
+        }
+      ]
+    },
+    {
+      "excluded": "GR",
+      "n": 8,
+      "slopeBasisPointsPerDebtGDPPoint": 1.0015283905103076,
+      "interceptBasisPoints": -48.20288270404325,
+      "rSquared": 0.8171156616984679,
+      "slopeStandardError": 0.19343458672347164,
+      "rootMeanSquareResidual": 12.543507734778682,
+      "fitted": [
+        {
+          "country": "AT",
+          "predicted": 35.52489074261847,
+          "residual": -14.154890742618448
+        },
+        {
+          "country": "BE",
+          "predicted": 62.16554593019265,
+          "residual": 2.534454069807367
+        },
+        {
+          "country": "ES",
+          "predicted": 53.352096093701945,
+          "residual": -7.952096093701925
+        },
+        {
+          "country": "FI",
+          "predicted": 42.1349781199865,
+          "residual": -9.43497811998651
+        },
+        {
+          "country": "FR",
+          "predicted": 71.07914860573439,
+          "residual": 25.620851394265657
+        },
+        {
+          "country": "IT",
+          "predicted": 91.91093912834879,
+          "residual": -3.0109391283487525
+        },
+        {
+          "country": "NL",
+          "predicted": -4.4360920387428,
+          "residual": 13.536092038742822
+        },
+        {
+          "country": "PT",
+          "predicted": 44.438493418160206,
+          "residual": -7.138493418160181
+        }
+      ]
+    },
+    {
+      "excluded": "IT",
+      "n": 8,
+      "slopeBasisPointsPerDebtGDPPoint": 0.8865014899204661,
+      "interceptBasisPoints": -38.85386429660551,
+      "rSquared": 0.7518795727382462,
+      "slopeStandardError": 0.2079030984642665,
+      "rootMeanSquareResidual": 13.573869846750016,
+      "fitted": [
+        {
+          "country": "AT",
+          "predicted": 35.25766026074545,
+          "residual": -13.887660260745434
+        },
+        {
+          "country": "BE",
+          "predicted": 58.83859989262986,
+          "residual": 5.861400107370159
+        },
+        {
+          "country": "ES",
+          "predicted": 51.03738678132976,
+          "residual": -5.637386781329738
+        },
+        {
+          "country": "FI",
+          "predicted": 41.10857009422054,
+          "residual": -8.40857009422055
+        },
+        {
+          "country": "FR",
+          "predicted": 66.72846315292199,
+          "residual": 29.971536847078056
+        },
+        {
+          "country": "GR",
+          "predicted": 85.96554548419613,
+          "residual": -11.265545484196139
+        },
+        {
+          "country": "NL",
+          "predicted": -0.11374918708114024,
+          "residual": 9.213749187081163
+        },
+        {
+          "country": "PT",
+          "predicted": 43.1475235210376,
+          "residual": -5.847523521037573
+        }
+      ]
+    },
+    {
+      "excluded": "NL",
+      "n": 8,
+      "slopeBasisPointsPerDebtGDPPoint": 1.0989002073114,
+      "interceptBasisPoints": -62.841838994651944,
+      "rSquared": 0.766843535818506,
+      "slopeStandardError": 0.2473733895807098,
+      "rootMeanSquareResidual": 12.480806488108277,
+      "fitted": [
+        {
+          "country": "AT",
+          "predicted": 29.02621833658109,
+          "residual": -7.6562183365810625
+        },
+        {
+          "country": "BE",
+          "predicted": 58.25696385106435,
+          "residual": 6.443036148935661
+        },
+        {
+          "country": "ES",
+          "predicted": 48.58664202672403,
+          "residual": -3.1866420267240017
+        },
+        {
+          "country": "FI",
+          "predicted": 36.278959704836346,
+          "residual": -3.5789597048363504
+        },
+        {
+          "country": "FR",
+          "predicted": 68.03717569613579,
+          "residual": 28.662824303864255
+        },
+        {
+          "country": "GR",
+          "predicted": 91.88331019479321,
+          "residual": -17.183310194793222
+        },
+        {
+          "country": "IT",
+          "predicted": 90.89430000821292,
+          "residual": -1.994300008212889
+        },
+        {
+          "country": "PT",
+          "predicted": 38.806430181652566,
+          "residual": -1.506430181652533
+        }
+      ]
+    },
+    {
+      "excluded": "PT",
+      "n": 8,
+      "slopeBasisPointsPerDebtGDPPoint": 0.896344730597033,
+      "interceptBasisPoints": -38.67626839898506,
+      "rSquared": 0.7995688184832793,
+      "slopeStandardError": 0.1832121044437884,
+      "rootMeanSquareResidual": 13.423724172891527,
+      "fitted": [
+        {
+          "country": "AT",
+          "predicted": 36.2581510789269,
+          "residual": -14.888151078926882
+        },
+        {
+          "country": "BE",
+          "predicted": 60.10092091280798,
+          "residual": 4.599079087192038
+        },
+        {
+          "country": "ES",
+          "predicted": 52.21308728355409,
+          "residual": -6.813087283554069
+        },
+        {
+          "country": "FI",
+          "predicted": 42.174026300867325,
+          "residual": -9.474026300867337
+        },
+        {
+          "country": "FR",
+          "predicted": 68.07838901512157,
+          "residual": 28.621610984878473
+        },
+        {
+          "country": "GR",
+          "predicted": 87.5290696690772,
+          "residual": -12.829069669077214
+        },
+        {
+          "country": "IT",
+          "predicted": 86.72235941153987,
+          "residual": 2.17764058846015
+        },
+        {
+          "country": "NL",
+          "predicted": 0.4939963281052897,
+          "residual": 8.606003671894733
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "One cross section is descriptive and does not identify causal debt sensitivity. Country-specific fiscal dynamics, growth, institutions, liquidity and risk sentiment are omitted.",
+    "Germany supplies the common benchmark; prefer excluding its mechanically zero spread when fitting country spreads.",
+    "No future debt regime beyond 140.8 percent GDP is observed in this sample. Such extrapolation must be explicitly labelled a model assumption.",
+    "France September average spread is 96.7 basis points, not the October22 daily quote previously discussed. Do not combine the two as if same observation."
+  ]
+}

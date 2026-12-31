@@ -1,0 +1,8 @@
+{
+  "methodologyVersion": "actuarial-4.2.60",
+  "hashes": {
+    "payg": "78969d69ad7edaf9fc46a302f02d40de304f39171be0a84d4dd4460790bc428d",
+    "progressive": "f53948b1436fbdb5d5be8dd69ac12ee1ff779c692730fd552c0934d2cc1eb94c",
+    "measures": "0da56a6481ea017b881eb7abead3710f7f57a28678c3661ef10de8f7aae44063"
+  }
+}

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pensiones Lab · Vista rápida</title>
+  <meta name="description" content="Compara la pensión media, el fondo invertido y la deuda pública en España de 2026 a 2070. Prueba cuatro medidas con el motor de Pensiones Lab.">
+  <meta name="theme-color" content="#0d3b4c">
+  <meta property="og:title" content="Pensiones Lab · Vista rápida">
+  <meta property="og:image" content="https://demarquia.org/pensioneslab/og-image.png">
+  <meta property="og:image:alt" content="Pensiones Lab · Compara los sistemas de pensiones de España">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="src/ecosistema.css">
+  <link rel="stylesheet" href="src/rapida.css">
+</head>
+<body>
+  <header>
+    <div class="top">
+      <a class="brand" href="index.html"><img src="/favicon.svg" width="27" height="27" alt="">Pensiones Lab</a>
+      <span>Vista rápida</span>
+      <details class="menu">
+        <summary aria-label="Menú del proyecto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></summary>
+        <nav class="ecosistema" aria-label="Navegación del proyecto"><a href="../">Portal</a><a href="../simuladores.html">Herramientas</a><a href="../demarquialab/">Demarquía Lab</a></nav>
+      </details>
+    </div>
+  </header>
+  <main>
+    <noscript>Activa JavaScript para calcular las dos trayectorias.</noscript>
+    <section id="invalid" hidden>
+      <h1>No se puede abrir esta comparación</h1>
+      <p>El enlace está incompleto o corresponde a otros supuestos. Tus ajustes siguen intactos.</p>
+      <a href="rapida.html">Empezar con los supuestos de partida</a>
+    </section>
+    <section id="app" aria-label="Comparación rápida" hidden>
+      <h1>¿Y si cambiamos de sistema?</h1>
+      <div class="pick">
+        <label for="system">Reparto frente a</label>
+        <select id="system"></select>
+      </div>
+      <div class="modes" role="group" aria-label="Qué comparar">
+        <button data-metric="pension">Pensión</button>
+        <button data-metric="fondo">Fondo</button>
+        <button data-metric="deuda">Deuda</button>
+      </div>
+      <div id="pending" role="status">Calculando las dos trayectorias…</div>
+      <button id="retry" hidden>Volver a calcular</button>
+      <div id="results" hidden>
+        <div aria-live="polite" aria-atomic="true">
+          <div id="measure"></div>
+          <div class="values">
+            <div><div class="key">Reparto</div><strong id="base"></strong></div>
+            <div><div id="opponent" class="key"></div><strong id="other"></strong></div>
+          </div>
+          <div id="diff"></div>
+        </div>
+        <figure>
+          <svg id="chart" role="img"></svg>
+          <div class="axis">
+            <output for="year" id="stamp"></output>
+            <input id="year" type="range" min="2026" max="2070" step="1" value="2050" aria-label="Año de comparación">
+            <div class="ticks" aria-hidden="true"><span>2026</span><span>2040</span><span>2050</span><span>2060</span><span>2070</span></div>
+          </div>
+          <figcaption>
+            <div id="climate" aria-label="Situación de las cuentas públicas">
+              <span style="--swatch:var(--opening)">Sin comparación</span>
+              <span style="--swatch:var(--low)">Sin aviso</span>
+              <span style="--swatch:var(--moderate)">Aviso</span>
+              <span style="--swatch:var(--high)">Tensión</span>
+              <span style="--swatch:var(--confirmed)">Sostenida</span>
+            </div>
+            <div id="fiscal" aria-live="polite"><div></div><div></div></div>
+            <p id="adequacy" hidden></p>
+          </figcaption>
+        </figure>
+        <p id="labor" hidden></p>
+      </div>
+      <div id="assumptions">
+        <button class="edit" id="edit">
+          <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" aria-hidden="true"><path d="M2 6h4m4 0h12M2 12h12m4 0h4M2 18h6m4 0h10"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg>
+          Probar medidas
+        </button>
+        <button id="share">Compartir</button>
+      </div>
+      <p id="measures"></p>
+      <div class="more">
+        <details>
+          <summary>¿Qué cambia en este sistema?</summary>
+          <p id="about"></p><p id="explain"></p>
+        </details>
+        <details id="health">
+          <summary>¿Qué indican los colores?</summary>
+          <p>La altura mide el dato elegido. El color de cada línea y su banda mide la tensión fiscal anual. Reparto (Rep.) lleva línea continua y círculo. La alternativa (Alt.) lleva trazos y rombo.</p>
+          <p id="causes"></p>
+          <p>El ámbar avisa por financiación bruta elevada o intereses altos sin aumento de la deuda en años de ingresos. Naranja señala uno o dos años de tensión. Rojo empieza al tercero y cesa al interrumpirse la racha. Un aviso fiscal no significa impago.</p>
+          <h3>Balance hasta 2070</h3>
+          <div id="verdicts"></div><p id="cost"></p><p id="rule"></p>
+        </details>
+        <details>
+          <summary>Continuar en el ordenador</summary>
+          <p>Esta vista parte de los supuestos iniciales y cambia solo las medidas visibles. La trayectoria por etapas se abre como ensayo temporal de la alternativa y se descarta al cerrarlo. Abre el enlace de «Compartir» en tu ordenador. Desde aquí puedes revisar el sistema elegido, el año y las medidas antes de aplicarlos en la consola.</p>
+          <a id="transfer">Revisar en la consola →</a>
+          <a href="consola.html">Abrir la consola con mis ajustes</a>
+        </details>
+      </div>
+      <p class="note">Simulación de España con los supuestos de partida y las medidas que elijas. No es una previsión oficial ni una pensión individual. <a href="metodologia.html">Metodología</a></p>
+    </section>
+  </main>
+  <dialog id="settings" aria-labelledby="measures-title">
+    <form>
+      <h2 id="measures-title">Probar medidas</h2>
+      <p>Los cambios se aplican por igual a los dos sistemas desde 2027. Tus escenarios guardados se conservan.</p>
+      <label>Retraso adicional de la jubilación<select name="retirementAge"></select></label>
+      <label>Cotización para pensiones<select name="contributionRate"></select></label>
+      <label>Crecimiento anual de productividad y salario real<select name="productivityGrowth"></select></label>
+      <details id="automation">
+        <summary>Automatización y empleo</summary>
+        <label>Recolocación<select name="profile">
+          <option value="steady">Sostenida · horas totales</option>
+          <option value="stages">Temporal · oficina y robots</option>
+        </select></label>
+        <div id="standard">
+          <label>Horas automatizadas del total<select name="hours"></select></label>
+          <label id="goal">Año objetivo<select name="target"></select></label>
+        </div>
+        <div id="stages" hidden>
+          <p>Ejemplo editable del sector privado. El resto de sus horas son manuales. Las horas no equivalen a personas.</p>
+          <label>Peso inicial de la oficina<select name="officeShare"></select></label>
+          <label>Horas de oficina sustituidas<select name="officeLoss"></select></label>
+          <label>Objetivo de oficina en<select name="officeYear"></select></label>
+        </div>
+        <label id="recovery">Parte desplazada que se recoloca<select name="recovery"></select></label>
+        <div id="bridges" hidden>
+          <label>Salario con IA (% del anterior)<select name="assistedWage"></select></label>
+          <label>Producción con IA (% de la anterior)<select name="assistedOutput"></select></label>
+          <label>La IA deja de necesitar ayuda en<select name="autonomy"></select></label>
+          <label>Recolocados que pasan a tareas manuales<select name="manualAccess"></select></label>
+          <label>Salario manual (% del anterior)<select name="manualWage"></select></label>
+          <label>Robots desde<select name="robotStart"></select></label>
+          <label>Objetivo de robots en<select name="robotEnd"></select></label>
+          <label>Horas manuales sustituidas<select name="robotLoss"></select></label>
+          <label>Si pierdes el empleo<select name="coverage">
+            <option value="flat">Ayuda uniforme del 40 %</option>
+            <option value="periods">Prestación y subsidio temporales</option>
+            <option value="spain">España · prestaciones y subsidios</option>
+          </select></label>
+        </div>
+        <p id="assumption"></p>
+      </details>
+      <button id="reset" type="button">Restablecer medidas</button>
+      <div class="actions"><button type="button" data-close>Cancelar</button><button type="submit" class="edit">Comparar</button></div>
+    </form>
+  </dialog>
+  <dialog id="sharing" aria-labelledby="share-title">
+    <h2 id="share-title">Compartir comparación</h2>
+    <p>El enlace incluye los sistemas, las medidas, el indicador y el año. Se abre en la vista rápida.</p>
+    <p id="local" hidden>Esta dirección es local. Solo funcionará en un dispositivo con acceso al mismo servidor.</p>
+    <input type="text" id="url" aria-label="Enlace a la comparación" readonly>
+    <div class="actions"><button id="copy">Copiar enlace</button><button id="native" class="edit">Compartir…</button></div>
+    <a id="whatsapp" target="_blank" rel="noopener noreferrer">Compartir por WhatsApp ↗</a>
+    <div id="feedback" role="status"></div>
+    <button data-close>Cerrar</button>
+  </dialog>
+  <footer>
+    <span class="site-beta" data-site-version>Beta</span> · <a class="site-feedback" data-site-feedback href="mailto:info@aisolutions.peplogar.com?subject=Pensiones%20Lab%20(beta)">Fallos y mejoras</a>
+    <nav class="ecosistema" aria-label="Enlaces del pie"><a href="../">Portal</a><a href="../simuladores.html">Herramientas</a><a href="../demarquialab/">Demarquía Lab</a></nav>
+    <p class="lp-foot-p site-credits" data-site-credits>Pensiones Lab · Demarquía Planetaria · Cabeza Propia. Desarrollo: <a href="https://aisolutions.peplogar.com/">Pep Logar AI Solutions</a> · <a href="mailto:info@aisolutions.peplogar.com">info@aisolutions.peplogar.com</a>. Código <a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0</a>; textos, gráficos y resultados <a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>. No es asesoramiento financiero. <a href="metodologia.html#aviso">Aviso legal y privacidad</a>.</p>
+  </footer>
+  <script type="module" src="src/pages/rapida.js"></script>
+</body>
+</html>

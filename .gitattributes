@@ -1,0 +1,10 @@
+# PL-4.0b · One line ending for everything that is text: LF in the repository, in every checkout and in `git archive`,
+# whatever core.autocrlf says on the machine. Without it, a Windows extraction rewrote line endings and the copies of
+# the sources no longer matched their SHA-256 (GPT's audit of PL-4.0, «Reproducción»).
+* text=auto eol=lf
+
+# The official packages of step 3.0-b are checked by their SHA-256: no line-ending conversion.
+data/paquetes-3-0/* -text
+
+# The copies of the cited sources are kept byte for byte (tests/methodology.test.mjs checks their SHA-256): never text.
+data/sources/** -text

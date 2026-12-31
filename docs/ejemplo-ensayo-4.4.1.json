@@ -1,0 +1,20 @@
+{
+  "schedule": "custom",
+  "start": 2027,
+  "pace": 2,
+  "privateCap": 45,
+  "publicCap": 0,
+  "redeploy": 0,
+  "machine": 100,
+  "pass": 100,
+  "support": 40,
+  "operation": 0,
+  "investment": 0,
+  "prices": "cost",
+  "inflation": -4,
+  "tax": 0,
+  "indexing": 100,
+  "floorEnabled": true,
+  "floor": 0,
+  "conversion": 50
+}

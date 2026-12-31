@@ -1,0 +1,6 @@
+.ecosistema { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .85rem; font: 500 .82rem/1.35 system-ui, sans-serif; }
+.ecosistema a { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
+.ecosistema a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.ecosistema-pie { padding: .6rem 1rem; color: #324d59; }
+footer .ecosistema { margin: .4rem 0; }
+@media print { .ecosistema { display: none; } }

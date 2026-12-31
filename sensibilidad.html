@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Pensiones Lab · Sensibilidad</title>
+  <meta name="description" content="Qué supuesto decide el resultado: cada supuesto del simulador movido de uno en uno alrededor de tu escenario.">
+  <link rel="stylesheet" href="src/graficos.css">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta property="og:image" content="https://demarquia.org/pensioneslab/og-image.png">
+  <meta property="og:image:alt" content="Tarjeta de Pensiones Lab. Pensiones Lab · Demarquía Planetaria · Cabeza Propia. Desarrollo: Pep Logar AI Solutions · info@aisolutions.peplogar.com. Código AGPL-3.0; textos, gráficos y resultados CC BY 4.0. No es asesoramiento financiero. Aviso legal y privacidad.">
+  <link rel="stylesheet" href="src/ecosistema.css">
+</head>
+<body>
+  <header class="gx-bar">
+    <span class="gx-name">Pensiones Lab · Sensibilidad</span>
+    <nav class="ecosistema" aria-label="Navegación del proyecto"><a href="../">Portal</a><a href="../simuladores.html">Herramientas</a><a href="../demarquialab/" title="Explorar otro sistema de producción y reparto">Demarquía Lab</a></nav>
+    <span class="site-beta" data-site-version title="Versión de pruebas: puede tener fallos y cambiar.">Beta</span>
+    <a class="site-feedback" data-site-feedback href="mailto:info@aisolutions.peplogar.com?subject=Pensiones%20Lab%20(beta)%3A%20fallo%20o%20mejora" title="Abre tu correo con la versión, la página y el enlace del escenario ya escritos; puedes cambiarlo antes de enviarlo.">✉ Fallos y mejoras</a>
+    <a class="site-help" href="ayuda.html" target="_blank" title="Las partes de la consola y cómo empezar, en otra pestaña">? Ayuda</a>
+    <a href="consola.html">Volver a la consola</a>
+    <a href="metodologia.html#supuestos" target="_blank">Metodología</a>
+    <label>Medida <select data-sx-metric>
+      <option value="debt2070">Deuda pública en 2070</option>
+      <option value="breakYear">Primer problema estructural</option>
+      <option value="pension2050">Pensión cobrada / salario efectivo en 2050</option>
+      <option value="annuity2070">Renta inicial del fondo por alta en 2070</option>
+      <option value="reserves2070">Reserva de jubilados en 2070</option>
+      <option value="gap2050">Lo que falta para pensiones en 2050</option>
+    </select></label>
+    <button type="button" data-sx-svg disabled>Exportar SVG</button>
+    <button type="button" data-sx-csv disabled>Exportar CSV</button>
+    <button type="button" data-sx-rerun hidden title="El resultado viene guardado de una visita anterior: calcularlo de nuevo">Recalcular</button>
+    <span class="gx-scenario" data-sx-scenario></span>
+    <span class="gx-status" data-sx-status role="status" aria-live="polite">Calculando…</span>
+  </header>
+  <main class="gx-list">
+    <details class="sx-note" id="tramos">
+      <summary><strong>Experimentar con los tramos salariales</strong> · Trayectorias, reparto y matriz</summary>
+      <p data-base></p>
+      <p>Los cuatro casos comparten los supuestos, el régimen del freno y el ahorro adicional. A mantiene reparto para los nuevos derechos públicos. B cambia esos derechos sin desviar cuotas. C capitaliza con reparto. D combina las reformas. La matriz modifica solo el suelo y el objetivo de D.</p>
+      <form data-grid>
+        <fieldset><legend>Salario protegido en euros de 2026</legend>
+          <label>Mínimo <input name="lo" type="number" min="0" max="500000" step="0.01" value="20000" required></label>
+          <label>Máximo <input name="hi" type="number" min="0" max="500000" step="0.01" value="50000" required></label>
+          <label>Paso <input name="stepSalary" type="number" min="0.01" step="0.01" value="5000" required></label>
+        </fieldset>
+        <fieldset><legend>Objetivo sobre el exceso en %</legend>
+          <label>Mínimo <input name="start" type="number" min="0" max="100" step="0.01" value="0" required></label>
+          <label>Máximo <input name="end" type="number" min="0" max="100" step="0.01" value="100" required></label>
+          <label>Paso <input name="increment" type="number" min="0.01" step="0.01" max="100" value="10" required></label>
+        </fieldset>
+        <label><input type="checkbox" name="includeEnd"> Incluir el máximo aunque el último paso sea menor</label>
+        <p><label><input type="checkbox" name="centile"> Probar un único suelo según el centil salarial</label>
+        <label>Grupo <input type="number" min="1" max="100" name="rank" value="50"></label></p>
+        <p>El centil usa la media del grupo de referencia de 2026, actualizada con el salario. Con ingresos efectivos se prorratea también por jornada. Sustituye el eje de suelos en euros y deja intactos los cuatro contrastes.</p>
+        <label><input type="checkbox" name="effort"> Comparar también reparto y progresivo con y sin ahorro adicional</label>
+        <label>Ahorro del ensayo (%) <input name="extra" type="number" max="10" min="0.01" step="0.01" value="2"></label>
+        <label>Descuento real de flujos generacionales a 2026 (%) <input name="genDiscount" type="number" min="-5" max="10" step=".01" required value="0" list="pl-discounts"></label><datalist id="pl-discounts"><option value="0"><option value="1"><option value="2"><option value="3"></datalist>
+        <p data-estimate role="status"></p>
+        <p><button type="button" data-four>Comparar trayectorias y control</button>
+        <button>Calcular matriz</button> <button type="button" data-stop disabled>Cancelar</button>
+        <button type="button" data-file disabled>Descargar CSV</button>
+        <button type="button" data-excel disabled>Excel del ensayo</button>
+        <button type="button" data-resume disabled>Reanudar</button></p>
+      </form>
+      <p><label>Consultar año <select data-year></select></label> <label>Indicador <select data-metric></select></label></p>
+      <p data-progress role="status"></p>
+      <p data-errors role="alert"></p>
+      <label><input type="checkbox" data-unique> CSV por configuración única en vez de por posición</label>
+      <div data-contrast style="overflow:auto"></div>
+      <div data-results style="overflow:auto"></div>
+      <p>Importes en euros de 2026. La cuota acumulada suma desvíos ordinarios desde la reforma. «Sin problema» cubre hasta 2070. Un guion indica que el dato no está disponible. Los grupos salariales no equivalen a perceptores.</p>
+      <p>El primer problema estructural combina tensión persistente de caja e insuficiencia de la pensión. Tus límites personales se evalúan aparte desde 2027. Las fechas y la duración abarcan la trayectoria completa. Restar la renta adicional mantiene el resto de la trayectoria. El contraste con ahorro cero vuelve a simularla.</p>
+<details data-dist>
+<summary>¿A quién afecta la reforma? · Generaciones y salarios</summary>
+<p><strong>Estimación experimental desde 2027.</strong> El motor conoce las generaciones y la distribución salarial por separado. Los deciles de la matriz son posiciones dentro de cada generación. Se reconstruyen con los centiles de referencia y, opcionalmente, las medias por edad de la EPA. Los grupos sin empleo en la ventana quedan sin tramo. No representan expedientes individuales ni derechos legales.</p>
+<form data-dform>
+<fieldset><legend>Comparación independiente del escenario activo</legend>
+<label>Alternativa <select name="alternative"></select></label>
+<label>Referencia <select name="reference"></select></label>
+<label>Ahorro adicional <select name="effort"><option value="same">Mismo tipo adicional que la referencia</option><option value="own">El propio de cada caso</option><option value="zero">Sin adicional en ambos</option></select></label>
+<label>Año de cierre <input type="number" required name="year" min="2027" max="2100" value="2050"></label>
+<label>Seguir hasta la edad <input data-dage type="number" min="50" max="120" value="90"></label>
+<button type="button" data-duntil>Usar nacimiento + edad</button>
+<label>Decil de origen para el umbral (0 = generación) <input name="band" required type="number" min="0" max="10" value="0"></label>
+<label>Centrar ventana <select name="center"><option value="manual">Edad manual</option><option value="alt">Corte de la alternativa</option><option value="ref">Corte de la referencia</option></select></label>
+<p>Sin corte aplicable se usa la edad manual. Los importes por persona usan la población máxima observada del grupo.</p>
+<label>Examinar edades alrededor de (en 2026) <input type="number" name="cutAge" min="16" max="90" value="48" required></label>
+<p>Desde 2071 se prolongan las tasas de AR2024 de 2070 con población EUROPOP2025. El horizonte máximo es 2100. El centro de la ventana de edades solo elige filas. No modifica la reforma.</p>
+<label>Meta mensual real € <input type="number" required name="goal" value="1200" min="0" max="100000" step=".01"></label>
+<label>Descuento real % <input required name="discount" type="number" value="0" min="-5" max="10" step=".01"></label>
+<p>Igualar el tipo adicional solo controla esa aportación. Las bases y las demás medidas pueden variar. El reparto por tramos se aplica al fondo ordinario elegible del Régimen General. Para otros regímenes no se infieren salarios propios. Se comparan configuraciones del motor, sin planes de consola ni apertura de 1985.</p>
+</fieldset>
+<fieldset><legend>Composición de cada generación</legend>
+<label>Distribución <select name="calibration"><option value="epa">Perfil de edad EPA 2025 · reconstruido</option><option value="flat">Uniforme · cálculo corregido</option><option value="custom">Índices propios por edad</option><option value="legacy">Reproducir 4.2.32 · incluye topes anteriores</option></select></label>
+<label>Derechos previos <select name="prior"><option value="career">Según carrera reconstruida</option><option value="equal">Uniformes</option></select></label>
+<label>Capital <select name="assets"><option value="annual">Saldos anuales por origen</option><option value="sum">Por aportaciones acumuladas</option></select></label>
+<label>Contraste conjunto <select name="stress"><option value="off">Solo caso central</option><option value="grid">Cuatro combinaciones de salario y rentabilidad</option></select></label>
+<p>El contraste varía el crecimiento salarial real ±0,5 puntos y la rentabilidad real base ±1 punto dentro de sus límites. Puede tardar. La referencia 4.2.32 fija derechos uniformes y capital por aportaciones.</p>
+<details><summary>Índices propios relativos · solo en modo personalizado</summary>
+<label>16–24 <input required name="age0" type="number" step="1" min="40" max="180" value="58"></label>
+<label>25–34 <input required name="age1" type="number" step="1" min="40" max="180" value="87"></label>
+<label>35–44 <input required name="age2" type="number" step="1" min="40" max="180" value="102"></label>
+<label>45–54 <input required name="age3" type="number" step="1" min="40" max="180" value="110"></label>
+<label>55+ <input required name="age4" type="number" step="1" min="40" max="180" value="111"></label>
+</details>
+</fieldset>
+<fieldset><legend>Trayectoria hipotética dentro de cada generación</legend>
+<label>Perfil <select name="path"></select></label>
+<label>Intervención <select name="scope35"><option value="read">Solo consultar · sin cambios individuales</option><option value="single">Modificar un origen</option><option value="profile">Solo perfiles · conservar el colectivo</option><option value="all">Aplicar a todos · colectivo</option></select></label>
+<label>Origen para intervención y contraste externo <input type="number" name="origin" required min="1" max="10" value="3"></label>
+<label>Edad de cambio <input name="start" type="number" required min="16" max="80" value="40"></label>
+<label>Interrupción en años <input name="length" type="number" min="1" max="60" required value="5"></label>
+<label>Jornada parcial % <input name="hours" type="number" required min="1" max="99" value="50"></label>
+<label>Salto personalizado en deciles <input name="shift" type="number" required min="-9" max="9" value="2"></label>
+<details><summary>Movilidad estadística · hipótesis por año desde la edad de cambio</summary>
+<label>Semilla <input required name="seed" type="number" min="1" max="2147483647" value="433"></label>
+<label>Intercambio entre vecinos % <input required name="mobility" type="number" min="0" max="100" value="20"></label>
+<label>Inicio de interrupción % <input required name="breaks" type="number" min="0" max="30" value="2"></label>
+<label>Jornada parcial si trabaja % <input required name="partial" type="number" min="0" max="100" value="10"></label>
+<p>Se utilizan la duración y la jornada indicadas arriba. Afecta a los diez perfiles. Es una trayectoria reproducible por perfil, sin tasas observadas. Se conserva el empleo agregado.</p></details>
+<p>Ascenso y descenso intercambian dos posiciones con el decil de destino. El salto personalizado permite otra distancia. Al interrumpir o reducir el empleo se redistribuye la actividad entre perfiles del mismo año de nacimiento. Se conservan los totales nacionales. Es una hipótesis de reparto interno y no un cambio del empleo del país.</p>
+</fieldset>
+<fieldset><legend>Seguir una vida laboral · consulta experimental</legend>
+<label>Método <select name="life"><option value="on">Carreras con seguimiento</option><option value="off">Referencia anterior sin seguimiento</option></select></label>
+<p>En solo consulta se usan edades 22–65, perfil de referencia y carrera estable o movilidad estadística. En «Solo perfiles» se modifica la carrera de los perfiles del nacimiento consultado. El colectivo mantiene la carrera estable y sus pensiones. Las cuotas del perfil se estiman proporcionalmente a su base respecto a la de referencia. Sin base comparable quedan sin estimar. En intervención colectiva, la entrada, cotización, salida, sexo y régimen se aplican al origen afectado o a todos los orígenes en cada generación. El nacimiento selecciona el seguimiento. Los resultados son perfiles de grupo. La edad de jubilación y los totales nacionales siguen los del motor.</p>
+<label>Nacimiento <input required type="number" name="birth" min="1930" max="2054" value="1985"></label>
+<label>Primer empleo posible <input required type="number" name="entry" min="16" max="80" value="22"></label>
+<label>Primera cotización posible <input required type="number" name="firstDue" min="16" max="80" value="22"></label>
+<label>Último año laboral posible (edad) <input required type="number" name="leave" min="16" max="90" value="65"></label>
+<label>Base anual autónomo a jornada completa € <input required type="number" name="selfBase" min="1" max="200000" value="18000"></label>
+<input type="hidden" name="trace" value="1">
+<label>Historia previa <select name="series"><option value="annual">EAES relativa 2008–2024 y apertura fuera de serie</option><option value="constant">Estructura de apertura</option></select></label>
+<label>Perfil salarial <select name="sexProfile"><option value="0">Ambos sexos</option><option value="1">Mujeres</option><option value="2">Hombres</option></select></label>
+<label>Régimen <select name="regime"><option value="rg">Asalariado de referencia</option><option value="self">Autónomo · base hipotética</option></select></label>
+<label>Réplicas por decil <select name="draws"><option>1</option><option>5</option><option>20</option><option>100</option></select></label>
+<p>Para varias réplicas elige «Movilidad estadística». La matriz usa la primera. El autónomo usa su base por jornada y queda fuera del desvío exclusivo del Régimen General. El perfil por sexo ajusta salarios con ratios EAES, sin atribuirles causalidad.</p>
+<details><summary>Contrastar con recuentos anuales agregados</summary>
+<label>Una línea por indicador. Fuente y periodo;indicador;casos;total
+<textarea name="baseline" maxlength="400" rows="3" placeholder="Fuente 2020–2021;sigue;90;100"></textarea></label>
+<p>Usa solo pares anuales comparables del colectivo elegido, sin identificadores. «sigue» mide continuidad entre empleados, «retorna» empleo tras inactividad y «quintil» permanencia en el quintil local entre empleados ambos años. Los recuentos se incluyen en el JSON y el libro. Un campo vacío deja el contraste pendiente.</p></details>
+</fieldset>
+<fieldset><legend>Ensayos opcionales · conservan el cálculo central</legend>
+<label>Cartera real de EE. UU. 70/30 <select name="episode"><option value="off">Sin episodio</option><option value="dot">2000–2002</option><option value="bank">2008–2009</option><option value="prices">2022–2023</option></select></label>
+<label>Orden <select name="order"><option value="normal">Histórico</option><option value="reverse">Inverso</option></select></label>
+<label>Fecha común del episodio <select name="anchor"><option value="leave">Año tras última edad laboral del formulario</option><option value="calendar">Año natural indicado</option><option value="job">Último empleo del perfil</option><option value="groupJob">Último empleo del decil</option><option value="private">Primer cobro privado</option><option value="public">Primer cobro público desde la edad indicada</option><option value="half">Primera exposición a jubilación ≥ 50 %</option><option value="pension">Primera pensión positiva simulada</option><option value="close">Cierre</option></select></label>
+<label>Edad mínima para el ancla pública <input type="number" name="episodeAge" min="50" max="100" value="67" required></label>
+<p>Ambos casos usan la referencia, el origen de intervención y la réplica 1. La edad de este episodio es independiente de la vista personal.</p>
+<label>Año natural <input type="number" name="calendar" min="2027" max="2100" value="2040" required></label>
+<p>Empleo y pensión se toman de la primera réplica del decil de intervención en la referencia para que ambos casos compartan fecha. El primer dato puede corresponder a una jubilación ya iniciada.</p>
+<label>Desplazamiento en años respecto a esa fecha <input type="number" required name="offset" min="-60" max="60" value="-3"></label>
+<label>Durante el episodio <select name="joint"><option value="no">Solo cartera</option><option value="yes">Añadir hipótesis de −5 % de jornada y +100 pb de financiación</option></select></label>
+<label>Separar crisis combinada <select name="split"><option value="no">Solo ensayo elegido</option><option value="yes">Añadir cartera, empleo y financiación por separado</option></select></label>
+<label>Buscar equilibrio opcional <select name="axis"><option value="off">Desactivado</option><option value="realReturn">Rentabilidad (−5 a 8 %)</option><option value="realWageGrowth">Salarios (−2 a 4 %)</option><option value="realInterestRate">Interés real (−2 a 6 %)</option></select></label>
+<label>Comparar <select name="target"><option value="pension">Pensión €/mes</option><option value="debt">Deuda en puntos de PIB</option><option value="fund">Fondo M€</option><option value="burden">Interés por 100 €</option><option value="interest">Intereses acumulados M€</option><option value="transition">Transición acumulada M€</option><option value="extra">Extra acumulado M€</option><option value="lifeMean">Generación · media durante la percepción €/mes</option><option value="lifePaid">Generación · prestaciones acumuladas M€</option><option value="lifePV">Generación · VAN observado y equilibrio tras iniciar cobros M€</option></select></label>
+<label>Desde (%) <input required type="number" step="0.01" min="-5" max="8" name="left" value="0"></label>
+<label>Hasta (%) <input required type="number" step="0.01" min="-5" max="8" name="right" value="4"></label>
+<label>Tolerancia en unidades del indicador <input type="number" step="0.001" min="0" max="100000" required name="tolerance" value="0.01"></label>
+<label>Refinamientos por intervalo <input type="number" min="0" max="10" required name="depth" value="2"></label>
+<label>Mantener constante en el ensayo <select name="survivalMode"><option value="budget">Presupuesto anual por componente</option><option value="global">Presupuesto global anual (hipotético)</option><option value="fixed">Prestación por pensionista de cada decil y año</option></select></label>
+<label>Sensibilidad de supervivencia por decil de origen (−50 a +50 %, 0 desactiva) <input name="survival" type="number" min="-50" max="50" value="0" required></label>
+<p>Ensayo independiente de la generación elegida. Desde los 60 hasta los 90 años aumenta el contraste entre D1 y D10. Un valor positivo da mayor peso a D10. No cambia el motor ni los umbrales.</p>
+<label>Refinar todos los deciles del nacimiento elegido <select name="jointBands"><option value="no">No</option><option value="yes">Sí, con presupuesto compartido</option></select></label>
+<label>Exigir cuotas nacionales y ahorro extra acumulados no superiores <select name="effortCheck"><option value="no">No</option><option value="yes">Sí</option></select></label>
+<label>Exigir trayectoria casi completa en el umbral generacional <select name="fullOnly"><option value="no">No</option><option value="yes">Sí</option></select></label>
+<label>Niveles iniciales <select name="mesh"><option>5</option><option>9</option><option>17</option></select></label>
+<label>Explorar extremos e intervalos <select name="probe"><option value="no">No</option><option value="yes">Sondear extremos e interiores</option></select></label>
+<label>Máximo de puntos (dos casos por punto) <input name="budget" required type="number" min="5" max="90" value="45"></label>
+<label>Exigir pensión de la alternativa ≥ referencia <select name="minPension"><option value="no">No</option><option value="yes">Sí</option></select></label>
+<label>Limitar deuda de la alternativa <select name="limitDebt"><option value="no">No</option><option value="yes">Sí</option></select></label>
+<label>Máximo % PIB <input type="number" name="debtLimit" required min="0" max="10000" value="200" step="0.1"></label>
+<label>Limitar intereses de la alternativa <select name="limitCost"><option value="no">No</option><option value="yes">Sí</option></select></label>
+<label>Máximo por 100 € ingresados <input type="number" name="costLimit" required min="0" max="10000" value="20" step="0.1"></label>
+<p>Se prueban los niveles comunes elegidos, con las demás hipótesis centrales. Cada refinamiento puede añadir dos simulaciones por intervalo. Puede tardar varios minutos. Un cambio de signo no garantiza igualdad.</p>
+<label>Sensibilidad de la diferencia <select name="screening"><option value="no">Desactivada</option><option value="yes">Dos recorridos y pendientes europeas · hasta 10 simulaciones extra por sistema</option></select></label>
+<p>La serie sustituye el retorno real de mercado antes de comisiones durante los años aplicables. Se mantienen las reglas de cada cartera. Las hipótesis laborales y financieras son ilustrativas. La consulta del decil y el filtro personal no desplazan el episodio.</p></fieldset>
+<button type="submit">Calcular distribución</button> <button type="button" data-ddates>Ver fechas antes de aplicar el episodio</button> <button type="button" data-dcancel>Cancelar</button> <button type="button" data-dresume hidden>Reanudar ensayos</button>
+<label data-dfocuswrap hidden>Refinar también <select data-dfocus></select></label>
+<button type="button" data-dmore hidden>Refinar dos pasos más</button>
+<label>Nombre del progreso <input data-dname maxlength="64" placeholder="Último"></label>
+<label>Progresos locales <select data-dlist><option value="ultimo">Último</option></select></label>
+<p role="status" data-dautostate>Autoguardado inactivo</p>
+<label><input type="checkbox" data-dauto> Actualizar cada evaluación conservando la última copia manual</label>
+<span data-dsaved role="status"></span><p data-dcopies hidden></p>
+<button type="button" data-dstore>Guardar progreso local</button>
+<button type="button" data-drestore>Recuperar progreso</button>
+<button type="button" data-dbundle>Descargar progreso</button>
+<button type="button" data-dreactivate hidden>Reanudar autoguardado en la consulta recuperada</button>
+<button type="button" data-dbackup>Recuperar copia anterior</button>
+<button type="button" data-dforget>Eliminar progreso local</button>
+<p>Cada nombre conserva una copia independiente. Sin nombre se usa Último. Los cambios posteriores al último guardado pueden perderse al cerrar. Recuperar consulta admite también el archivo de progreso. Se recalcula la base y se reutilizan evaluaciones compatibles. Abre solo archivos de confianza.</p>
+</form>
+<p data-dsource hidden role="status">Cambió el escenario general. Se conserva el ensayo con sus supuestos anteriores hasta recalcular.</p>
+<p data-dviewdirty hidden role="status">Consulta modificada. Guarda el progreso para conservar la vista actual sin recalcular.</p>
+<div data-dedited hidden>Los resultados corresponden al cálculo anterior. Puedes guardarlo o recalcular con los nuevos parámetros. <button type="button" data-dundo>Recuperar parámetros anteriores</button></div>
+<p data-dlibrary></p>
+<p data-dstatus role="status"></p>
+<form data-dview id="houseView">
+<fieldset><legend>Consultar sin cambiar la matriz · nacimiento del ensayo</legend>
+<label>Decil consultado <select name="inspectOrigin"><option value="1">D1</option><option value="2">D2</option><option value="3" selected>D3</option><option value="4">D4</option><option value="5">D5</option><option value="6">D6</option><option value="7">D7</option><option value="8">D8</option><option value="9">D9</option><option value="10">D10</option></select></label>
+<label>Réplica consultada <input name="inspectDraw" type="number" min="1" max="100" required value="1"></label>
+<label>Tabla de réplicas <select name="repStat"><option value="mean">Media</option><option value="median">Mediana</option><option value="low">P10</option><option value="high">P90</option></select></label>
+<p>La matriz conserva la primera réplica. La tabla por origen resume el nacimiento elegido. Para variar las carreras, cambia las hipótesis arriba y vuelve a calcular.</p>
+<details><summary>Jubilación, IRPF y hogar · ensayo sin efecto sobre las cuentas nacionales</summary>
+<label>Acceso público <select name="access"><option value="engine">Mantener prestación imputada</option><option value="age">Solo edad de inicio</option><option value="spain">Referencia española simplificada desde 2027</option></select></label>
+<label>Edad mínima de inicio del ensayo <input required name="claim" type="number" min="50" max="100" value="67"></label>
+<p>El filtro español comprueba 15 años con base, 2 en los últimos 15 y edad de 67 o 65 con 39 años completos. Aproximación anual conservadora de los 38 años y 6 meses. El filtro afecta solo a la parte pública. No crea una prestación anticipada ni calcula derechos legales.</p>
+<label>Fiscalidad <select name="taxModel"><option value="off">Sin estimar</option><option value="rates">Tipos efectivos personalizados</option><option value="scale">Ejemplo progresivo · dos escalas estatales iguales</option></select></label>
+<label>IRPF efectivo sobre salario % <input required type="number" name="workTax" min="0" max="100" step=".01" value="0"></label>
+<label>IRPF efectivo sobre pensión pública % <input required type="number" name="publicTax" min="0" max="100" step=".01" value="0"></label>
+<label>Tipo efectivo sobre parte privada sujeta % <input required type="number" name="privateTax" min="0" max="100" step=".01" value="0"></label>
+<label>Parte de la prestación privada sujeta % <input required type="number" name="privateShare" min="0" max="100" step=".01" value="100"></label>
+<label>Cuota del trabajador sobre bruto % <input required type="number" name="employee" min="0" max="100" step=".01" value="0"></label>
+<label>Ahorro voluntario mensual durante el empleo € <input required type="number" name="voluntary" min="0" max="1000000" step=".01" value="0"></label>
+<label>Otro perceptor neto €/mes <input required type="number" name="partner" min="0" max="1000000" step=".01" value="0"></label>
+<label>Otros ingresos netos €/mes <input required type="number" name="otherIncome" min="0" max="1000000" step=".01" value="0"></label>
+<label>Gastos esenciales €/mes <input required type="number" name="essentials" min="0" max="1000000" step=".01" value="0"></label>
+<label>Trayectorias de la ficha y la matriz <select name="houseTrack"><option value="both">Ambas trayectorias</option><option value="chosen">Según mi financiación elegida</option><option value="funded">Solo con financiación identificada</option></select></label>
+<p>La trayectoria elegida conserva tu regla de aportación. La financiada limita el ahorro programado a recursos disponibles. Si ya limitas el ahorro, pueden coincidir. El detalle original conserva la regla elegida.</p>
+<label>Cómo financiar el ahorro <select name="funding"><option value="planned">Aportación programada, incluso con déficit</option><option value="surplus">Solo excedente tras gastos esenciales</option><option value="liquid">Excedente y liquidez disponible</option></select></label>
+<label>Apertura de la cuenta personal (0 = primer ejercicio seguido) <input name="accountYear" type="number" min="0" max="2100" value="0" required></label>
+<label>Pensión en años de perfil sin colectivo <select name="gaps"><option value="unknown">Desconocida</option><option value="zero">Suponer que no se cobra en esos años</option></select></label>
+<label>Ahorro personal ante el episodio <select name="exposure"><option value="none">Independiente</option><option value="portfolio">Rentabilidad neta de la cartera del sistema si existe</option><option value="full">Retorno histórico del episodio</option><option value="partial">Exposición parcial</option></select></label>
+<label>Exposición parcial al retorno histórico (%) <input name="exposurePct" type="number" min="0" max="100" step="0.1" value="50" required></label>
+<label>Tolerancia para comparar importes (€ por magnitud) <input name="pairTolerance" type="number" min="0" max="1000000" step=".01" value="0" required></label>
+<label>Ahorro histórico supuesto antes de 2027 (€/mes trabajado) <input name="historicalSaving" type="number" min="0" max="1000000" step=".01" value="0" required></label>
+<p>Solo reduce la referencia disponible de los salarios reconstruidos. El saldo inicial se declara por separado.</p>
+<label>Destino del ahorro voluntario <select name="savingMode"><option value="account">Cuenta personal</option><option value="outside">Fuera del patrimonio estudiado</option></select></label>
+<label>Saldo personal inicial € <input required type="number" name="savingOpen" min="0" max="100000000" step=".01" value="0"></label>
+<label>Rentabilidad real anual personal % <input required type="number" name="savingRate" min="-100" max="30" step=".01" value="0"></label>
+<label>Retirada personal mensual al dejar de trabajar € <input required type="number" name="savingDraw" min="0" max="1000000" step=".01" value="0"></label>
+<p>La apertura explícita solo afecta a la cuenta personal. Antes del primer año seguido solo se aplica rentabilidad al saldo de apertura. Los límites de aportación requieren conocer la renta tras impuestos. La rentabilidad se aplica al saldo inicial del ejercicio. Tras la edad de salida, la retirada se limita al saldo y pasa al hogar. En modo externo solo se registran las aportaciones excluidas. Esta cuenta es independiente del ahorro del sistema y del excedente líquido.</p>
+<label>Hogar <select name="household"><option value="one">Una persona</option><option value="single">Pareja con un perceptor</option><option value="two">Pareja con dos perceptores</option><option value="mixed">Pensión y empleo</option><option value="retired">Dos pensionistas</option></select></label>
+<p>Introduce tipos efectivos del escenario, no tipos marginales. El ejemplo progresivo ignora esos tipos, usa dos veces la escala estatal y un mínimo por edad sobre la suma de pensiones sujetas. La segunda escala es hipotética. Omite las reducciones, las deducciones y las particularidades autonómicas. No es una liquidación fiscal. El segundo ingreso se suma solo en hogares con dos perceptores. No añadas de nuevo ahorro ya descontado. Los importes se expresan en doce mensualidades de euros de 2026.</p></details>
+</fieldset>
+<label>Renta neta total del hogar en años incompletos <select name="bounds"><option value="off">Desconocida</option><option value="low">Solo mínimo</option><option value="high">Solo máximo</option><option value="both">Intervalo</option></select></label>
+<label>Mínimo neto €/mes <input type="number" min="0" max="1000000" required name="minNet" value="0"></label>
+<label>Máximo neto €/mes <input type="number" min="0" max="1000000" required name="maxNet" value="0"></label>
+<p>Introduce el total tras impuestos y ahorro laboral, incluidas ayudas y pareja, antes de gastos. Se aplica solo a años sin margen conocido. No se suma a ingresos parciales.</p>
+<label>Ahorro de excedentes (%) <input type="number" name="keep" min="0" max="100" step="0.1" value="0" required></label>
+<label>Año de apertura conocida (0 desactiva) <input type="number" name="resetYear" min="0" max="2100" value="0" required></label>
+<label>Saldo conocido al iniciar ese año (€) <input type="number" name="resetCash" min="0" max="100000000" value="0" required></label>
+<label>Liquidez inicial independiente (€) <input name="liquid" type="number" required min="0" max="100000000" value="0"></label>
+<label>Ayuda neta mensual sin trabajo ni pensión (€) <input name="bridgeAid" required type="number" min="0" max="100000" value="0"></label>
+<label>Generaciones <select name="width"><option value="1">Individuales</option><option value="5" selected>5 años</option><option value="10">10 años</option></select></label>
+<label>Tramos <select name="bins"><option value="ten">Deciles</option><option value="five">Quintiles</option><option value="money">Euros anuales</option></select></label>
+<label>Cortes € separados por ; <input name="cuts" value="20000;30000;45000;60000" maxlength="160"></label>
+<label>Posición relativa <select name="rank"><option value="initial">Origen del perfil</option><option value="last">Último empleo observado</option><option value="average">Media de rangos observados</option></select></label>
+<label>Indicador <select name="metric"></select></label>
+<label>Vista <select name="mode"><option value="diff">Alternativa menos referencia</option><option value="alt">Alternativa</option><option value="ref">Referencia</option><option value="pct">Diferencia / valor absoluto de la referencia (%)</option></select></label>
+</form>
+<p>Los cortes monetarios usan el último salario representativo en euros de 2026. La media del rango se redondea al decil más próximo. Los flujos son anuales salvo indicación acumulada. Los saldos corresponden al cierre. El VA cubre únicamente los flujos desde 2027. El complemento es hipotético y no se añade a la deuda. Un guion indica dato ausente o denominador inválido.</p>
+<span data-dexport role="status"></span><button data-dbook type="button" disabled>Excel distributivo</button> <button data-dsave type="button" disabled>Guardar consulta JSON</button>
+<label>Recuperar consulta <input type="file" accept=".json" data-dopen></label>
+<details data-drisk>
+<summary>¿Qué generaciones y salarios llegan con reservas?</summary>
+<p>Calcula la distribución y compara las generaciones de referencia y la tuya. Cada celda muestra el resultado y los perfiles con dato sobre el total. Los dos deciles de origen pesan igual por réplica. Son frecuencias del ensayo, no probabilidades de la población.</p>
+<label>Comparar por <select form="houseView" name="riskMode" data-driskmode><option value="year">Año natural</option><option value="age">Edad</option><option value="since">Años desde el hito</option></select></label>
+<label>Año, edad o años transcurridos <input form="houseView" name="riskValue" required type="number" min="0" max="2200" step="1" value="2050" data-driskvalue></label>
+<label>Hito para el corte o el acumulado <select form="houseView" name="riskAnchor"><option value="receipt">Primer cobro de pensión</option><option value="public">Primera pensión pública</option><option value="private">Primera pensión privada</option><option value="exit">Primer año tras el último empleo confirmado</option><option value="full">Primera pensión sin empleo</option></select></label>
+<label>Acumular necesidades desde <select form="houseView" name="riskPeriod"><option value="start">Inicio del seguimiento</option><option value="base">2027</option><option value="event">Hito elegido</option></select></label>
+<label>Nacimientos (auto o hasta 12 años separados por comas)<input form="houseView" name="riskBirths" required maxlength="90" value="auto"></label>
+<label>Mostrar <select form="houseView" name="riskCase"><option>Ambos</option><option>Alternativa</option><option>Referencia</option><option>Diferencia</option></select></label>
+<label>Magnitud <select form="houseView" name="riskMetric" data-driskmetric></select></label>
+<button type="button" data-driskgo>Calcular matriz de hogares</button> <button type="button" data-driskstop disabled>Cancelar matriz</button>
+<p data-driskstatus role="status"></p>
+<p>Auto incluye 1965, 1975, 1985, 1995, 2005, 2010 y tu generación. Se guarda la selección y se recalcula la matriz a petición. Cada hito se identifica tras el filtro de acceso. Si ya hay cobro al entrar o faltan datos previos, el inicio queda sin confirmar. El agotamiento considera toda la historia de la cuenta.</p>
+<p>Diferencia = alternativa menos referencia por nacimiento, decil y réplica. Se muestran pares con dato sobre el total, mediana para las edades de carencia y agotamiento y media para el resto. Los cambios en porcentajes son puntos porcentuales. El margen solo se aplica a euros. P10 y P90 requieren diez valores. El episodio conserva las fechas del ensayo.</p>
+<p>El gasto esencial conocido se compara solo en los años naturales observados por ambos perfiles. Los totales completos requieren el mismo periodo. Los saldos se comparan al corte de cada perfil. El agotamiento entre parejas se compara hasta el último año común. Las cifras individuales usan el corte propio. Las muestras inferiores a diez se señalan por magnitud. Un saldo inicial declarado cuenta como financiado.</p>
+<div data-driskout></div></details>
+<div data-dmatrix></div><div data-ddetail></div>
+</details>
+      <details data-frontier><summary>¿Qué alternativas están en la frontera de Pareto?</summary>
+        <p>Solo posiciones de la matriz. Elige el sentido de cada objetivo. Una posición queda dominada si otra la iguala o supera en todos y la mejora en alguno. Las flechas muestran tu preferencia. El gráfico usa los dos primeros objetivos activos según su orden. La tabla muestra valores y equivalencias sin redondear para decidir.</p>
+        <label>Periodo <select data-rangeMode><option value="year">Año consultado</option><option value="range">Intervalo</option><option value="full">Transición completa</option></select></label>
+        <label>Desde <input type="number" data-rangeFrom min="2026" max="2070" required value="2027"></label>
+        <label>Hasta <input type="number" data-rangeTo min="2026" max="2070" required value="2070"></label>
+        <p>En cada objetivo puedes fijar un mínimo para «Mayor» o un máximo para «Menor». El número final ordena los objetivos y determina los ejes X e Y. El orden no da más peso. Sin posiciones admisibles la frontera queda vacía.</p>
+        <p>En un intervalo se promedian pensiones y porcentajes de cobertura y concentración. Se toma el máximo de deuda e intereses relativos, el mínimo de pensión cuando lo indiques y el cierre de los fondos. Se suman aportaciones y prestaciones. Los años fuera de límites se cuentan desde 2027. La recuperación de deuda frente a A exige un exceso previo. Sin fecha comparable, ese objetivo queda sin dato. La diferencia se calcula como alternativa superior menos posición.</p>
+        <label>Años consecutivos exigidos para confirmar el retorno <input type="number" required min="1" max="86" value="1" data-holdYears></label>
+        <p>La pensión ponderada da a cada año el peso de sus jubilados. La media simple da a cada año el mismo peso. El retorno se mide frente a A desde la apertura del intervalo. Se indica si se mantiene hasta el cierre elegido y hasta 2070. La duración exigida debe observarse dentro del intervalo.</p>
+        <div data-objectives></div><label><input type="checkbox" data-filterFront> Solo frontera</label>
+        <div data-frontView></div></details>
+      <details data-cost hidden>
+        <summary>¿Cuánto cuesta cambiar de sistema?</summary>
+        <label>Diferencia <select data-pair></select></label>
+        <label>Periodo <select data-period><option value="future">2027–2070</option><option value="history">1985–2026</option><option value="all">1985–2070</option></select></label>
+        <p>En millones de euros de 2026 salvo indicación. A es el control del mixto. En 1985 la apertura de 2026 ya refleja la historia. Una cifra positiva indica más de la magnitud indicada. Los pagos totales incluyen las rentas sin pensión contributiva.</p>
+        <p>La cuota desviada ya afecta al saldo primario. Otros ajustes recogen por diferencia la reexpresión de saldos, canjes y demás operaciones financieras. El fondo privado se muestra por separado. La interacción mide la parte que no explica la suma de las reformas aisladas.</p>
+        <p>La variación de deuda suma intereses, variación de caja, reexpresión y ajuste flujo-fondo, y resta saldo primario y quita. La prima se compara con el tipo base. Los periodos desde 1985 requieren la retrospectiva.</p>
+        <details open><summary>Componentes de la deuda</summary>
+        <div data-trends></div><div data-graph></div>
+        <label>Año del desglose <select data-bridgeYear></select></label>
+        <button data-worst>Ver mayor residuo</button><div data-bridge></div>
+        <p>La apertura y el cierre muestran el saldo de la diferencia. Cada barra intermedia suma o resta la partida indicada. La recuperación de prestaciones compara pagos agregados. La de pensión media compara euros por pensionista.</p></details>
+        <div data-costRows></div>
+        <h3>¿Qué recibe cada generación?</h3>
+        <label>Año de nacimiento <input data-birth type="number" min="1880" max="2070" value="1980"></label>
+        <p>Totales del recorrido completo observado por generación, independientes del periodo del gráfico. Las cuotas ya incluyen el desvío. Los créditos nocionales son derechos. El capital y las pensiones iniciales son medias de altas. Sin alta observada aparece —. Las generaciones incompletas no permiten deducir una rentabilidad de por vida.</p>
+        <p>Fuera de la retrospectiva, R aplica reparto independiente con el mismo ahorro adicional. D se compara con R cuando está disponible y con A en la retrospectiva. Las medias usan años de exposición. Un saldo de pagos menos cuotas observado no mide rentabilidad vital.</p>
+        <p>El valor actual descuenta los flujos observados a 2026. Patrimonio, reservas, derechos públicos y herencias se presentan aparte. Los años previos desde los 16 son una ventana sin observar, no años cotizados acreditados.</p>
+        <div data-cohortRows></div>
+        <label>Diferencia por generación <select data-genMetric>
+        <option value="99">Pensión inicial €/mes</option><option value="19">Pensión observada €/mes</option><option value="18">Cuota por año cotizante €</option>
+        <option value="9">Capital €/alta</option><option value="3">Cuotas M€</option><option value="5">Extra M€</option>
+        <option value="25">Capital individual al cierre M€</option><option value="26">Reservas colectivas al cierre M€</option><option value="27">Saldo nocional M€</option><option value="28">Derechos públicos anuales M€</option><option value="29">Herencias M€</option><option value="30">Valor actual de flujos M€</option><option value="98">Prestaciones acumuladas M€</option><option value="14">Pública pagada M€</option><option value="15">Privada pagada M€</option><option value="20">Saldo observado M€</option>
+        </select></label><div data-genChart></div>
+      </details>
+      <p><button data-keep>Guardar progreso local</button> <button data-restore>Recuperar progreso</button> <button data-backup>Recuperar copia anterior</button> <button data-forget>Borrar ambas copias</button>
+        <label><input type="checkbox" data-withCases> Incluir carreras al guardar</label> <button data-portable>Descargar progreso JSON</button>
+        <label>Abrir progreso JSON <input data-upload type="file" accept=".json"></label></p>
+      <p>Se guardan la última copia y la anterior, separadas de tu biblioteca. Para reutilizar cifras se exige el mismo formato, metodología, escenario y límites. Las comprobaciones de coherencia no certifican el origen de un archivo. El JSON contiene los supuestos, límites y resultados del ensayo. Una versión anterior permite rescatar los ejes y recalcular con tus supuestos actuales. Cancela primero para guardar un ensayo en curso.</p>
+      <details><summary>¿Qué ocurre durante una vida laboral?</summary>
+        <p>Cuenta individual heredable en euros constantes de 2026, sin reparto de saldos por mortalidad. Medias de los centiles del Régimen General, con crecimiento real configurable. Los parámetros son ejemplos independientes del escenario. La renta temporal consume el saldo durante el plazo elegido. No cambia la simulación nacional.</p>
+        <form data-career>
+          <label>Nombre de la carrera <input name="title" maxlength="50"></label>
+          <label><input type="checkbox" name="equalRate"> Aplicar el tipo técnico también a la retirada de rendimientos</label>
+          <label>Trayectoria <select name="mode"><option value="fixed">Permanencia</option><option value="limited">Movilidad limitada</option><option value="custom">Personalizada</option></select></label>
+          <p>Por etapa escribe edad:centil o edad:centil:jornada en %. La interrupción tiene prioridad sobre la jornada de cada etapa.</p>
+          <label>Etapas <input name="path" maxlength="2000" value="25:30,35:50,55:70"></label>
+          <fieldset><legend>Rentabilidad y orden de las pérdidas</legend>
+          <label>Trayectoria <select name="sequence"><option value="flat">Constante</option><option value="start">Crisis al empezar a trabajar</option><option value="late">Crisis antes de jubilarse</option><option value="retire">Crisis al jubilarse</option><option value="slow">Recuperación lenta al jubilarse</option><option value="custom">Personalizada</option></select></label>
+          <label><input name="reverse" type="checkbox"> Invertir el bloque de rendimientos</label>
+          <p>Ejemplos reales netos de comisión, sin carácter predictivo. Crisis de −20 % y +25 %. Recuperación lenta de −30 %, 0 %, 1 %, 2 % y 3 %. Los valores personalizados sustituyen los primeros años de cada etapa. En el resto se usa el tipo elegido.</p>
+          <label>Trabajo · % netos <input name="workRates" maxlength="1500" placeholder="-20;25"></label>
+          <label>Cobro · % netos <input name="drawRates" maxlength="1500" placeholder="25;-20"></label>
+          </fieldset><div data-fields></div>
+          <label><input type="checkbox" name="prorate"> Prorratear el suelo según la jornada</label>
+          <label><input type="checkbox" name="indexed"> Actualizar suelo y tope con el salario</label>
+          <label>Mortalidad para la vitalicia <select name="sex"><option value="F">Mujeres</option><option value="M">Hombres</option></select></label>
+          <button>Calcular carrera y comparar</button>
+        </form>
+        <p>Hasta cuatro carreras por sesión. La temporal consume el saldo al tipo técnico y permite heredar el remanente. La vitalicia mutualiza el capital sin herencia y usa la mortalidad del motor. Retirar solo rendimientos conserva el saldo salvo pérdidas. Son alternativas en euros reales, sin sumar una pensión pública.</p>
+        <p>Las modalidades se excluyen entre sí. La garantía mantiene pagos a beneficiarios durante los años pactados desde la jubilación. Una garantía no financiable queda sin renta y muestra el coste mínimo y el déficit para esa prima. La devolución cubre el porcentaje elegido de prima no cobrada al fallecer. El capital dividido combina vitalicia pura y rendimientos de una cuenta heredable. El contrato temporal conserva el tipo técnico. La cuenta con retiradas soporta los riesgos de la trayectoria y deja de retirar al vencer el plazo. Cero en retirada selecciona la que agotaría el saldo al plazo con esa trayectoria conocida.</p>
+        <p>Se compara hasta los 140 años, con valor posterior separado para la vitalicia y saldo terminal esperado en las cuentas. El límite visual solo filtra las filas. Los acumulados suponen que sigues vivo. VA indica el valor actual esperado según supervivencia y descuento hasta cada edad. Las herencias de la temporal se valoran al cierre semestral y las de la cuenta de rendimientos al cierre anual. Los cruces son la primera igualdad o inversión entre cobros acumulados al cierre anual tras una diferencia. Un guion indica que no se observa cruce.</p>
+        <button data-caseSave>Descargar carreras JSON</button> <label>Abrir carreras <input data-caseOpen type="file" accept=".json"></label><div data-caseTools></div>
+        <button data-book>Excel de carreras</button> <button data-clearCases>Vaciar comparación</button><div data-compareRows></div>
+        <div data-careerRows></div><details><summary>¿Qué puede pasar con la cuenta invertida?</summary>
+<p>Elige una o varias carreras. La serie de cada carrera es la base. Los choques lognormales usan la misma innovación por año natural en todas las cuentas. La volatilidad solo se aplica a los dos modos aleatorios. La renta externa se considera constante en euros reales y solo se usa con meta positiva.</p>
+<form data-samples>
+<fieldset><legend>Qué quieres comprobar</legend>
+<label>Evaluar ingresos <select name="scope"><option value="term">Durante el plazo</option><option value="life">Hasta la edad final o el fallecimiento</option></select></label>
+<label>Supervivencia <select name="mortality"><option value="fixed">Vive hasta el final</option><option value="weighted">Ponderar por supervivencia</option><option value="joint">Simular fallecimiento y mercado</option></select></label>
+<label>Comparar con la retirada fija <select name="strategy"><option value="fixed">Solo referencia</option><option value="auto">Agotar al plazo en la base</option><option value="percent">Porcentaje anual del saldo</option><option value="gain">Rendimientos al cierre</option><option value="smooth">Rendimientos en doce mensualidades siguientes</option><option value="liquid">Rendimientos con caja para la meta</option><option value="adaptive">Retirada adaptable</option><option value="reserve">Proteger una reserva</option><option value="life">Vitalicia pura</option><option value="guarantee">Vitalicia con garantía</option><option value="split">Vitalicia y rendimientos</option></select></label>
+<p>La referencia usa la retirada de la carrera o, si es cero, la que agota la cuenta al plazo bajo los rendimientos de partida. Una meta positiva la sustituye por la diferencia con la renta externa, con mínimo cero. Elige el horizonte para medir las necesidades después del último pago. El contrato conserva su duración.</p>
+<div data-strategy-options="percent adaptive"><label>Porcentaje anual del saldo inicial de cada año <input name="percent" required type="number" min="0" max="100" step=".01" value="4"></label></div>
+<div data-strategy-options="adaptive">
+<label>Suelo deseado €/mes <input name="floor" required type="number" min="0" max="100000" step=".01" value="0"></label>
+<label>Techo €/mes <input name="ceiling" required type="number" min="0" max="100000" step=".01" value="100000"></label>
+<label>Reducción máxima anual % <input name="cut" type="number" min="0" max="100" value="10" required></label>
+<label>Subida máxima anual % <input name="raise" type="number" min="0" max="100" value="5" required></label>
+<p>El importe se revisa al comenzar el año. Se aplican primero los límites de variación y luego suelo y techo. Solo se paga con saldo disponible.</p></div>
+<div data-strategy-options="reserve"><label>Reserva deseada € <input name="reserve" type="number" min="0" max="10000000" value="30000" step=".01" required></label> Las pérdidas pueden reducirla.</div>
+<p>La modalidad automática usa el capital de cada trayectoria al jubilarse y los rendimientos de partida, sin anticipar los sorteos futuros. Las retiradas fijas, porcentuales, adaptables y con reserva terminan al vencer el plazo. Las vitalicias y los rendimientos continúan en vida. El rendimiento se realiza al cierre anual. Puedes cobrarlo al cierre, durante los doce meses siguientes o guardarlo en caja sin rentabilidad real y retirar hasta la meta desde ese cierre. La caja restante forma parte del saldo. Un promedio mensual puede ocultar meses sin liquidez. En la modalidad dividida rige el porcentaje vitalicio de cada carrera.</p>
+</fieldset>
+<fieldset><legend>Mercado común por año natural</legend>
+<label>Trayectoria <select name="market"><option value="independent">Choques independientes</option><option value="constant">Serie de partida sin choques</option><option value="persistent">Choques con persistencia</option><option value="crisis">Crisis y recuperación sin sorteos de mercado</option></select></label>
+<div data-market-options="persistent"><label>Correlación entre años % <input required name="rho" type="number" min="-99" max="99" value="40"></label></div>
+<div data-market-options="crisis">
+<label>Año de inicio <input name="crisisYear" required type="number" min="2026" max="2194" value="2066"></label>
+<label>Caída acumulada % <input name="drop" required type="number" min="0" max="100" value="30" step=".01"></label>
+<label>Años de caída <input name="duration" type="number" min="1" max="50" value="2" required></label>
+<label>Rebote acumulado % <input name="rebound" type="number" min="0" max="500" step=".01" value="20" required></label>
+<label>Años de rebote <input name="reboundYears" type="number" min="1" max="50" value="3" required></label>
+<p>Cambios multiplicativos adicionales a la serie, repartidos geométricamente. Solo afectan a los años que coincidan con la etapa seleccionada. No se garantiza recuperar el nivel previo.</p></div>
+</fieldset>
+<label>Meta mensual total € <input required name="goal" type="number" value="0" min="0" max="100000" step=".01"></label>
+<label>Renta externa mensual si hay meta € <input required name="base" type="number" value="0" min="0" max="100000" step=".01"></label>
+<label>Trayectorias <select name="count"><option>100</option><option>500</option><option>1000</option><option>5000</option><option>10000</option></select></label>
+<label>Volatilidad anual % <input required name="volatility" type="number" value="15" min="0" max="80" step=".1"></label>
+<label>Semilla <input required name="seed" type="number" value="2026" min="0" max="4294967295"></label>
+<label>Hasta la edad <input required name="age" type="number" min="17" max="140" value="90"></label>
+<label>Incertidumbre <select name="stage"><option value="both">Ambas etapas</option><option value="work">Trabajo</option><option value="retired">Jubilación</option></select></label>
+<button>Simular trayectorias</button> <button type="button" data-sampleStop>Cancelar simulación</button></form>
+<p data-sampleStatus role="status"></p><div data-sampleRows></div>
+<p>El déficit se mide mes a mes y el impago contractual se muestra aparte. La tabla de cuenta fija al final conserva la lectura anterior condicionada a sobrevivir. Las demás tablas distinguen saldo al cierre, herencias y garantías pendientes. El valor actual usa el descuento de la carrera. Las edades de cada gráfico incluyen el año completo.</p>
+<p>Los porcentajes se refieren al total de trayectorias salvo indicación «entre vivos». Las bandas muestran percentiles del saldo entre quienes siguen vivos. La comparación usa los mismos años de mercado y supervivencia. Repite cambiando solo la semilla para comparar con la ejecución anterior. El intervalo Wilson del 95 % mide error de muestreo de eventos binarios, sin cubrir la incertidumbre de las hipótesis. Con ponderación actuarial se muestran casos equivalentes sin intervalo.</p></details>
+      </details>
+      <details data-report hidden><summary>Explícame este escenario</summary>
+<label>Referencia del informe <select data-reference><option value="A">A · Control del mixto</option><option value="R">R · Reparto independiente</option></select></label>
+        <p>Selecciona una cifra o consulta D por defecto. Las diferencias se calculan restando la referencia. Las cuotas desviadas miden el esfuerzo bruto de transición. El cambio de deuda también incluye intereses y otros flujos.</p>
+        <button data-copyBrief>Copiar resumen</button> <button data-copyReport>Copiar informe</button> <button data-copyGrid>Copiar datos</button>
+        <label><input type="checkbox" data-annex> Incluir anexo técnico en el informe completo</label>
+        <button data-htmlReport>Descargar HTML</button> <button data-printReport>Imprimir informe</button> <button data-printBrief>Imprimir resumen</button>
+        <p role="status" data-notice></p><textarea hidden readonly rows="6" style="width:100%" aria-label="Texto para copiar manualmente" data-manual></textarea>
+        <div data-reading style="overflow-wrap:anywhere"></div></details>
+        <div data-preview style="overflow:auto"></div>
+    </details>
+    <p class="sx-note">Se cambia un supuesto cada vez. La tabla indica el paso aplicado a cada variante. Si alcanzas un límite del estudio, el paso se acorta. Desde fuera del intervalo solo se avanza hacia él, sin superar el paso previsto. Productividad y salario se mueven juntos. Para probar otro escenario, cámbialo en la consola.</p>
+    <div class="gx-svg" data-sx-chart></div>
+    <div data-sx-table></div>
+    <p class="sx-note" data-sx-idle></p>
+  </main>
+  <p class="gx-foot">La renta inicial se promedia entre todas las altas, incluidas las que llegan sin capital. Los importes se expresan en euros de 2026. Una tasa técnica mayor puede adelantar pagos sin aumentar lo que rinde la cartera.</p>
+  <p class="gx-foot">Simulación con supuestos: no es una previsión oficial. Una variante sin efecto solo indica que las seis medidas se mantienen en esta prueba.</p>
+  <footer class="ecosistema-pie">
+    <nav class="ecosistema" aria-label="Enlaces del pie"><a href="../">Portal</a><a href="../simuladores.html">Herramientas</a><a href="../demarquialab/" title="Explorar otro sistema de producción y reparto">Demarquía Lab</a></nav>
+    <p class="gx-foot site-credits" data-site-credits>Pensiones Lab · Demarquía Planetaria · Cabeza Propia. Desarrollo: <a href="https://aisolutions.peplogar.com/">Pep Logar AI Solutions</a> · <a href="mailto:info@aisolutions.peplogar.com">info@aisolutions.peplogar.com</a>. Código <a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0</a>; textos, gráficos y resultados <a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>. No es asesoramiento financiero. <a href="metodologia.html#aviso">Aviso legal y privacidad</a>.</p>
+  </footer>
+  <script type="module" src="./src/pages/salary-trials.js"></script>
+  <script type="module" src="src/pages/sensibilidad.js"></script>
+</body>
+</html>
